@@ -22,7 +22,7 @@ if "alunos" in db_alunos.list_collection_names():
         curso = aluno.get("curso", "N/A")
         periodo = aluno.get("periodo", "N/A")
         media = aluno.get("media", "N/A")
-        print(f"  {i:2d}. {nome:<15} | {curso:<12} | {periodo}º período | Média: {media}")
+        print(f"  {i:2d}. {nome:<15} | {curso:<12} | {periodo} período | Média: {media}")
 
 print("BASE: cinema")
 db_filmes = client["cinema"]
@@ -39,5 +39,5 @@ if "filmes" in db_filmes.list_collection_names():
         diretor = filme.get("diretor", "N/A")
         print(f"  {i:2d}. {titulo:<15} | {ano} | {nota} | Dir: {diretor}")
 
-print("Use MongoDB Compass para interface gráfica!")
+print("Use MongoDB Compass para interface grafica!")
 print("Conecte em: mongodb://localhost:27017")

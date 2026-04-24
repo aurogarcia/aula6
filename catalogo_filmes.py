@@ -1,13 +1,7 @@
-
-
 from pymongo import MongoClient
 
 client = MongoClient("mongodb://localhost:27017/")
 filmes_col = client["cinema"]["filmes"]
-
-filmes_col.delete_many({})
-print("Coleção de filmes limpa!")
-
 filmes_col.insert_many([
     {"titulo": "Inception",    "ano": 2010, "nota": 8.8,
      "generos": ["Ficção","Thriller"], "diretor": "Nolan"},
@@ -21,8 +15,6 @@ filmes_col.insert_many([
      "generos": ["Guerra","Drama"],    "diretor": "Mendes"},
 ])
 
-print(f"{filmes_col.count_documents({})} filmes inseridos!")
-
 bons = filmes_col.find({"nota": {"$gt": 8.5}},
                         {"titulo": 1, "nota": 1, "_id": 0})
 print("Filmes bem avaliados:")
@@ -31,52 +23,35 @@ for f in bons:
 
 nolan = list(filmes_col.find({"diretor": "Nolan"},
                               {"titulo": 1, "ano": 1, "_id": 0}))
-print(f"Filmes de Nolan ({len(nolan)} encontrados):")
+print(f"\nFilmes de Nolan ({len(nolan)} encontrados):")
 for f in nolan:
     print(f"  {f['titulo']} ({f['ano']})")
 
-resultado = filmes_col.update_one(
+filmes_col.update_one(
     {"titulo": "Parasite"},
     {"$set": {"nota": 8.7, "oscar": True}}
 )
-print(f"Parasite atualizado! Documentos modificados: {resultado.modified_count}")
 
 total_drama = filmes_col.count_documents(
     {"generos": "Drama"}
 )
-print(f"Filmes com gênero Drama: {total_drama}")
+print(f"\nFilmes com gênero Drama: {total_drama}")
 
-print(f"Total de filmes no catálogo: {filmes_col.count_documents({})}")
-print(f"Bases de dados: {client.list_database_names()}")
-
-print("Filmes ordenados por nota (decrescente):")
+print("\nFilmes ordenados por nota (decrescente):")
 filmes_ordenados = filmes_col.find({}, {"titulo": 1, "nota": 1, "_id": 0}).sort("nota", -1)
-for i, filme in enumerate(filmes_ordenados, 1):
-    print(f"  {i}º. {filme['titulo']} — {filme['nota']}")
+for filme in filmes_ordenados:
+    print(f" {filme['titulo']} — {filme['nota']}")
 
-print("Filmes lançados após 2015:")
-recentes = filmes_col.find({"ano": {"$gt": 2015}}, {"titulo": 1, "ano": 1, "_id": 0})
-for filme in recentes:
-    print(f"  {filme['titulo']} ({filme['ano']})")
+print("\nFilmes lançados após 2015:")
+filmes_recentes = filmes_col.find({"ano": {"$gt": 2015}}, {"titulo": 1, "ano": 1, "_id": 0})
+for filme in filmes_recentes:
+    print(f" {filme['titulo']} ({filme['ano']})")
 
-resultado = filmes_col.update_many(
-    {},
-    {"$set": {"assistido": False}}
-)
-print(f"Campo 'assistido: False' adicionado a {resultado.modified_count} filmes")
+resultado_assistido = filmes_col.update_many({}, {"$set": {"assistido": False}})
+print(f"\nCampo 'assistido' adicionado em {resultado_assistido.modified_count} filmes")
 
-menor_nota = filmes_col.find().sort("nota", 1).limit(1)
-filme_menor = list(menor_nota)[0]
-print(f"Filme com menor nota: {filme_menor['titulo']} ({filme_menor['nota']})")
-
-resultado = filmes_col.delete_one({"_id": filme_menor["_id"]})
-print(f"Filme '{filme_menor['titulo']}' removido! Documentos deletados: {resultado.deleted_count}")
-
-print(f"Total de filmes restantes: {filmes_col.count_documents({})}")
-print(f"Filmes assistidos: {filmes_col.count_documents({'assistido': True})}")
-print(f"Filmes não assistidos: {filmes_col.count_documents({'assistido': False})}")
-
-print("Catálogo final:")
-for filme in filmes_col.find({}, {"titulo": 1, "nota": 1, "assistido": 1, "_id": 0}).sort("nota", -1):
-    status = "✓" if filme.get('assistido', False) else "○"
-    print(f"  {status} {filme['titulo']} — {filme['nota']}")
+filme_menor_nota = filmes_col.find({}, {"titulo": 1, "nota": 1, "_id": 0}).sort("nota", 1).limit(1)
+filme_para_deletar = list(filme_menor_nota)[0]
+print(f"\nFilme com menor nota: {filme_para_deletar['titulo']} (Nota: {filme_para_deletar['nota']})")
+resultado_delete = filmes_col.delete_one({"titulo": filme_para_deletar['titulo']})
+print(f"Filme deletado! Documentos removidos: {resultado_delete.deleted_count}")
